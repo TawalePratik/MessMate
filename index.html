@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MessMate - Tiffin Tracker</title>  
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Animated Background -->
+        <div class="bg-animation">
+            <div class="bg-circle circle-1"></div>
+            <div class="bg-circle circle-2"></div>
+            <div class="bg-circle circle-3"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>MessMate</h1>
+                 </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="settings-btn" id="settingsBtn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-card glass">
+                    <div class="stat-icon lunch">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Lunch Today</span>
+                        <span class="stat-value" id="lunchTodayStatus">-</span>
+                    </div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-icon dinner">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Dinner Today</span>
+                        <span class="stat-value" id="dinnerTodayStatus">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Month Navigation -->
+            <div class="month-navigation glass">
+                <button class="nav-btn" id="prevMonth">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="month-display">
+                    <h2 id="currentMonth">January 2025</h2>
+                    <button class="today-btn" id="goToday">Today</button>
+                </div>
+                <button class="nav-btn" id="nextMonth">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-section">
+                <div class="summary-card glass lunch-summary">
+                    <div class="summary-header">
+                        <i class="fas fa-sun"></i>
+                        <span>Lunch</span>
+                    </div>
+                    <div class="summary-stats">
+                        <div class="summary-item taken">
+                            <span class="count" id="lunchTaken">0</span>
+                            <span class="label">Taken</span>
+                        </div>
+                        <div class="summary-item skipped">
+                            <span class="count" id="lunchSkipped">0</span>
+                            <span class="label">Skipped</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress lunch-progress" id="lunchProgress"></div>
+                    </div>
+                </div>
+
+                <div class="summary-card glass dinner-summary">
+                    <div class="summary-header">
+                        <i class="fas fa-moon"></i>
+                        <span>Dinner</span>
+                    </div>
+                    <div class="summary-stats">
+                        <div class="summary-item taken">
+                            <span class="count" id="dinnerTaken">0</span>
+                            <span class="label">Taken</span>
+                        </div>
+                        <div class="summary-item skipped">
+                            <span class="count" id="dinnerSkipped">0</span>
+                            <span class="label">Skipped</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress dinner-progress" id="dinnerProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="calendar-container glass">
+                <div class="calendar-header">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                </div>
+                <div class="calendar-body" id="calendarBody">
+                    <!-- Days will be generated here -->
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend glass">
+                <div class="legend-item">
+                    <span class="legend-dot both-taken"></span>
+                    <span>Both Taken</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot lunch-only"></span>
+                    <span>Lunch Only</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot dinner-only"></span>
+                    <span>Dinner Only</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot both-skipped"></span>
+                    <span>Both Skipped</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot unmarked"></span>
+                    <span>Unmarked</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-btn report-btn" id="reportBtn">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Monthly Report</span>
+                </button>
+                <button class="action-btn export-btn" id="exportBtn">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+                <button class="action-btn import-btn" id="importBtn">
+                    <i class="fas fa-upload"></i>
+                    <span>Import</span>
+                </button>
+                <input type="file" id="importInput" accept=".json" hidden>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+    <p>
+        <i class="fas fa-lock"></i> Data stored locally 
+        <span class="footer-divider">•</span>
+        Designed & Developed with <span class="heart">❤️</span> by 
+        <a href="https://github.com/pratiktawale" target="_blank" class="developer-name">Pratik Tawale</a>
+    </p>
+</footer>
+        </div>
+
+        <!-- Day Detail Modal -->
+        <div class="modal-overlay" id="dayModal">
+            <div class="modal glass">
+                <div class="modal-header">
+                    <h3 id="modalTitle">15 January 2025</h3>
+                    <button class="close-btn" id="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Lunch Section -->
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <i class="fas fa-sun"></i>
+                            <h4>Lunch</h4>
+                        </div>
+                        <div class="status-toggle">
+                            <button class="toggle-btn taken" data-meal="lunch" data-status="taken">
+                                <i class="fas fa-check"></i> Taken
+                            </button>
+                            <button class="toggle-btn skipped" data-meal="lunch" data-status="skipped">
+                                <i class="fas fa-times"></i> Skipped
+                            </button>
+                        </div>
+                        <div class="reason-container" id="lunchReasonContainer">
+                            <select class="reason-select" id="lunchReason">
+                                <option value="">Select Reason (Optional)</option>
+                                <option value="Leave">🏠 Leave</option>
+                                <option value="Work from Home">💻 Work from Home</option>
+                                <option value="Sick">🤒 Sick</option>
+                                <option value="Holiday">🎉 Holiday</option>
+                                <option value="Outside Food">🍕 Outside Food</option>
+                                <option value="Fasting">🙏 Fasting</option>
+                                <option value="Travel">✈️ Travel</option>
+                                <option value="Meeting">📅 Meeting/Event</option>
+                                <option value="Not Hungry">😊 Not Hungry</option>
+                                <option value="Other">📝 Other</option>
+                            </select>
+                            <input type="text" class="custom-reason" id="lunchCustomReason" placeholder="Custom reason...">
+                        </div>
+                    </div>
+
+                    <!-- Dinner Section -->
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <i class="fas fa-moon"></i>
+                            <h4>Dinner</h4>
+                        </div>
+                        <div class="status-toggle">
+                            <button class="toggle-btn taken" data-meal="dinner" data-status="taken">
+                                <i class="fas fa-check"></i> Taken
+                            </button>
+                            <button class="toggle-btn skipped" data-meal="dinner" data-status="skipped">
+                                <i class="fas fa-times"></i> Skipped
+                            </button>
+                        </div>
+                        <div class="reason-container" id="dinnerReasonContainer">
+                            <select class="reason-select" id="dinnerReason">
+                                <option value="">Select Reason (Optional)</option>
+                                <option value="Leave">🏠 Leave</option>
+                                <option value="Work from Home">💻 Work from Home</option>
+                                <option value="Sick">🤒 Sick</option>
+                                <option value="Holiday">🎉 Holiday</option>
+                                <option value="Outside Food">🍕 Outside Food</option>
+                                <option value="Fasting">🙏 Fasting</option>
+                                <option value="Travel">✈️ Travel</option>
+                                <option value="Meeting">📅 Meeting/Event</option>
+                                <option value="Not Hungry">😊 Not Hungry</option>
+                                <option value="Other">📝 Other</option>
+                            </select>
+                            <input type="text" class="custom-reason" id="dinnerCustomReason" placeholder="Custom reason...">
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="notes-section">
+                        <label><i class="fas fa-sticky-note"></i> Notes</label>
+                        <textarea id="dayNotes" placeholder="Add any additional notes for this day..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="clearDay">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                    <button class="btn btn-primary" id="saveDay">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Modal -->
+        <div class="modal-overlay" id="reportModal">
+            <div class="modal report-modal glass">
+                <div class="modal-header">
+                    <h3><i class="fas fa-chart-bar"></i> Monthly Report</h3>
+                    <button class="close-btn" id="closeReport">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="reportContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="downloadReport">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal-overlay" id="settingsModal">
+            <div class="modal settings-modal glass">
+                <div class="modal-header">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <button class="close-btn" id="closeSettings">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-item">
+                        <label>
+                            <i class="fas fa-rupee-sign"></i> Lunch Price (₹)
+                        </label>
+                        <input type="number" id="lunchPrice" value="50" min="0">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <i class="fas fa-rupee-sign"></i> Dinner Price (₹)
+                        </label>
+                        <input type="number" id="dinnerPrice" value="60" min="0">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <i class="fas fa-clock"></i> Auto-mark as Taken
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="autoMark" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <i class="fas fa-bell"></i> Daily Reminder
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="reminder">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id="clearAllData">
+                        <i class="fas fa-trash"></i> Clear All Data
+                    </button>
+                    <button class="btn btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Saved successfully!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
