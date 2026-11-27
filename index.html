@@ -3,28 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MessMate - Tiffin Tracker</title>  
+    <title>MessMate - Tiffin Tracker</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-container">
-        <!-- Animated Background -->
         <div class="bg-animation">
             <div class="bg-circle circle-1"></div>
             <div class="bg-circle circle-2"></div>
             <div class="bg-circle circle-3"></div>
         </div>
-
-        <!-- Main Content -->
         <div class="main-content">
-            <!-- Header -->
             <header class="header">
                 <div class="logo">
-                <i class="fas fa-utensils"></i>
-                <h1>MessMate</h1>
-                 </div>
+                    <i class="fas fa-utensils"></i>
+                    <h1>MessMate</h1>
+                </div>
                 <div class="header-actions">
                     <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
                         <i class="fas fa-moon"></i>
@@ -34,8 +30,6 @@
                     </button>
                 </div>
             </header>
-
-            <!-- Quick Stats -->
             <div class="quick-stats">
                 <div class="stat-card glass">
                     <div class="stat-icon lunch">
@@ -56,8 +50,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Month Navigation -->
             <div class="month-navigation glass">
                 <button class="nav-btn" id="prevMonth">
                     <i class="fas fa-chevron-left"></i>
@@ -70,8 +62,6 @@
                     <i class="fas fa-chevron-right"></i>
                 </button>
             </div>
-
-            <!-- Summary Cards -->
             <div class="summary-section">
                 <div class="summary-card glass lunch-summary">
                     <div class="summary-header">
@@ -92,7 +82,6 @@
                         <div class="progress lunch-progress" id="lunchProgress"></div>
                     </div>
                 </div>
-
                 <div class="summary-card glass dinner-summary">
                     <div class="summary-header">
                         <i class="fas fa-moon"></i>
@@ -113,8 +102,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Calendar -->
             <div class="calendar-container glass">
                 <div class="calendar-header">
                     <div class="weekday">Sun</div>
@@ -125,12 +112,8 @@
                     <div class="weekday">Fri</div>
                     <div class="weekday">Sat</div>
                 </div>
-                <div class="calendar-body" id="calendarBody">
-                    <!-- Days will be generated here -->
-                </div>
+                <div class="calendar-body" id="calendarBody"></div>
             </div>
-
-            <!-- Legend -->
             <div class="legend glass">
                 <div class="legend-item">
                     <span class="legend-dot both-taken"></span>
@@ -153,8 +136,6 @@
                     <span>Unmarked</span>
                 </div>
             </div>
-
-            <!-- Action Buttons -->
             <div class="action-buttons">
                 <button class="action-btn report-btn" id="reportBtn">
                     <i class="fas fa-chart-bar"></i>
@@ -170,19 +151,15 @@
                 </button>
                 <input type="file" id="importInput" accept=".json" hidden>
             </div>
-
-            <!-- Footer -->
             <footer class="footer">
-    <p>
-        <i class="fas fa-lock"></i> Data stored locally 
-        <span class="footer-divider">•</span>
-        Designed & Developed with <span class="heart">❤️</span> by 
-        <a href="https://github.com/pratiktawale" target="_blank" class="developer-name">Pratik Tawale</a>
-    </p>
-</footer>
+                <p>
+                    <i class="fas fa-lock"></i> Data stored locally
+                    <span class="footer-divider">•</span>
+                    Designed & Developed with <span class="heart">❤️</span> by
+                    <a href="https://github.com/pratiktawale" target="_blank" class="developer-name">Pratik Tawale</a>
+                </p>
+            </footer>
         </div>
-
-        <!-- Day Detail Modal -->
         <div class="modal-overlay" id="dayModal">
             <div class="modal glass">
                 <div class="modal-header">
@@ -191,9 +168,7 @@
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-
                 <div class="modal-body">
-                    <!-- Lunch Section -->
                     <div class="meal-section">
                         <div class="meal-header">
                             <i class="fas fa-sun"></i>
@@ -224,8 +199,6 @@
                             <input type="text" class="custom-reason" id="lunchCustomReason" placeholder="Custom reason...">
                         </div>
                     </div>
-
-                    <!-- Dinner Section -->
                     <div class="meal-section">
                         <div class="meal-header">
                             <i class="fas fa-moon"></i>
@@ -256,14 +229,11 @@
                             <input type="text" class="custom-reason" id="dinnerCustomReason" placeholder="Custom reason...">
                         </div>
                     </div>
-
-                    <!-- Notes -->
                     <div class="notes-section">
                         <label><i class="fas fa-sticky-note"></i> Notes</label>
                         <textarea id="dayNotes" placeholder="Add any additional notes for this day..."></textarea>
                     </div>
                 </div>
-
                 <div class="modal-footer">
                     <button class="btn btn-secondary" id="clearDay">
                         <i class="fas fa-eraser"></i> Clear
@@ -274,8 +244,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Report Modal -->
         <div class="modal-overlay" id="reportModal">
             <div class="modal report-modal glass">
                 <div class="modal-header">
@@ -289,13 +257,11 @@
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-primary" id="downloadReport">
-                        <i class="fas fa-download"></i> Download PDF
+                        <i class="fas fa-download"></i> Download Report
                     </button>
                 </div>
             </div>
         </div>
-
-        <!-- Settings Modal -->
         <div class="modal-overlay" id="settingsModal">
             <div class="modal settings-modal glass">
                 <div class="modal-header">
@@ -307,13 +273,19 @@
                 <div class="modal-body">
                     <div class="setting-item">
                         <label>
-                            <i class="fas fa-rupee-sign"></i> Lunch Price (₹)
+                            <i class="fas fa-wallet"></i> Monthly Amount (₹)
+                        </label>
+                        <input type="number" id="monthlyAmount" value="3000" min="0">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <i class="fas fa-rupee-sign"></i> Lunch Deduction / Skip (₹)
                         </label>
                         <input type="number" id="lunchPrice" value="50" min="0">
                     </div>
                     <div class="setting-item">
                         <label>
-                            <i class="fas fa-rupee-sign"></i> Dinner Price (₹)
+                            <i class="fas fa-rupee-sign"></i> Dinner Deduction / Skip (₹)
                         </label>
                         <input type="number" id="dinnerPrice" value="60" min="0">
                     </div>
@@ -346,14 +318,11 @@
                 </div>
             </div>
         </div>
-
-        <!-- Toast Notification -->
         <div class="toast" id="toast">
             <i class="fas fa-check-circle"></i>
             <span id="toastMessage">Saved successfully!</span>
         </div>
     </div>
-
     <script src="script.js"></script>
 </body>
 </html>
