@@ -1,11 +1,3 @@
-// ==================== 
-// Tiffin Tracker Pro - JavaScript
-// ==================== 
-
-// ==================== 
-// State Management
-// ==================== 
-
 const state = {
     currentDate: new Date(),
     currentMonth: new Date().getMonth(),
@@ -13,6 +5,7 @@ const state = {
     selectedDate: null,
     tiffinData: {},
     settings: {
+        monthlyAmount: 3000,
         lunchPrice: 50,
         dinnerPrice: 60,
         autoMark: true,
@@ -21,31 +14,20 @@ const state = {
     }
 };
 
-// ==================== 
-// DOM Elements
-// ==================== 
-
 const elements = {
-    // Calendar
     calendarBody: document.getElementById('calendarBody'),
     currentMonth: document.getElementById('currentMonth'),
     prevMonth: document.getElementById('prevMonth'),
     nextMonth: document.getElementById('nextMonth'),
     goToday: document.getElementById('goToday'),
-
-    // Quick Stats
     lunchTodayStatus: document.getElementById('lunchTodayStatus'),
     dinnerTodayStatus: document.getElementById('dinnerTodayStatus'),
-
-    // Summary
     lunchTaken: document.getElementById('lunchTaken'),
     lunchSkipped: document.getElementById('lunchSkipped'),
     dinnerTaken: document.getElementById('dinnerTaken'),
     dinnerSkipped: document.getElementById('dinnerSkipped'),
     lunchProgress: document.getElementById('lunchProgress'),
     dinnerProgress: document.getElementById('dinnerProgress'),
-
-    // Day Modal
     dayModal: document.getElementById('dayModal'),
     closeModal: document.getElementById('closeModal'),
     modalTitle: document.getElementById('modalTitle'),
@@ -58,41 +40,28 @@ const elements = {
     dayNotes: document.getElementById('dayNotes'),
     saveDay: document.getElementById('saveDay'),
     clearDay: document.getElementById('clearDay'),
-
-    // Report Modal
     reportModal: document.getElementById('reportModal'),
     reportBtn: document.getElementById('reportBtn'),
     closeReport: document.getElementById('closeReport'),
     reportContent: document.getElementById('reportContent'),
     downloadReport: document.getElementById('downloadReport'),
-
-    // Settings Modal
     settingsModal: document.getElementById('settingsModal'),
     settingsBtn: document.getElementById('settingsBtn'),
     closeSettings: document.getElementById('closeSettings'),
+    monthlyAmount: document.getElementById('monthlyAmount'),
     lunchPrice: document.getElementById('lunchPrice'),
     dinnerPrice: document.getElementById('dinnerPrice'),
     autoMark: document.getElementById('autoMark'),
     reminder: document.getElementById('reminder'),
     saveSettings: document.getElementById('saveSettings'),
     clearAllData: document.getElementById('clearAllData'),
-
-    // Theme
     themeToggle: document.getElementById('themeToggle'),
-
-    // Import/Export
     exportBtn: document.getElementById('exportBtn'),
     importBtn: document.getElementById('importBtn'),
     importInput: document.getElementById('importInput'),
-
-    // Toast
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toastMessage')
 };
-
-// ==================== 
-// Utility Functions
-// ==================== 
 
 const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -110,8 +79,8 @@ function getTodayKey() {
 
 function showToast(message, type = 'success') {
     elements.toastMessage.textContent = message;
-    elements.toast.querySelector('i').className = type === 'success' 
-        ? 'fas fa-check-circle' 
+    elements.toast.querySelector('i').className = type === 'success'
+        ? 'fas fa-check-circle'
         : 'fas fa-exclamation-circle';
     elements.toast.classList.add('show');
     setTimeout(() => {
@@ -123,21 +92,15 @@ function formatDate(day, month, year) {
     return `${day} ${monthNames[month]} ${year}`;
 }
 
-// ==================== 
-// Data Management
-// ==================== 
-
 function loadData() {
     const savedData = localStorage.getItem('tiffinTrackerData');
     if (savedData) {
         state.tiffinData = JSON.parse(savedData);
     }
-
     const savedSettings = localStorage.getItem('tiffinTrackerSettings');
     if (savedSettings) {
         state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
     }
-
     applySettings();
 }
 
@@ -150,28 +113,20 @@ function saveSettings() {
 }
 
 function applySettings() {
-    // Apply theme
     document.documentElement.setAttribute('data-theme', state.settings.theme);
-    elements.themeToggle.innerHTML = state.settings.theme === 'dark' 
-        ? '<i class="fas fa-sun"></i>' 
+    elements.themeToggle.innerHTML = state.settings.theme === 'dark'
+        ? '<i class="fas fa-sun"></i>'
         : '<i class="fas fa-moon"></i>';
-
-    // Apply settings to inputs
+    elements.monthlyAmount.value = state.settings.monthlyAmount;
     elements.lunchPrice.value = state.settings.lunchPrice;
     elements.dinnerPrice.value = state.settings.dinnerPrice;
     elements.autoMark.checked = state.settings.autoMark;
     elements.reminder.checked = state.settings.reminder;
 }
 
-// ==================== 
-// Auto-mark Today
-// ==================== 
-
 function autoMarkToday() {
     if (!state.settings.autoMark) return;
-
     const todayKey = getTodayKey();
-    
     if (!state.tiffinData[todayKey]) {
         state.tiffinData[todayKey] = {
             lunch: { status: 'taken', reason: '', customReason: '' },
@@ -184,11 +139,9 @@ function autoMarkToday() {
     }
 }
 
-// Check for date change
 function checkDateChange() {
     const now = new Date();
     const currentDay = now.getDate();
-    
     if (state.lastCheckedDay !== currentDay) {
         state.lastCheckedDay = currentDay;
         autoMarkToday();
@@ -197,58 +150,35 @@ function checkDateChange() {
     }
 }
 
-// ==================== 
-// Calendar Rendering
-// ==================== 
-
 function renderCalendar() {
     elements.calendarBody.innerHTML = '';
-    
-    // Update month title
     elements.currentMonth.textContent = `${monthNames[state.currentMonth]} ${state.currentYear}`;
-    
-    // Get calendar info
     const firstDay = new Date(state.currentYear, state.currentMonth, 1).getDay();
     const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
-    
-    // Today's date
     const today = new Date();
     const todayDate = today.getDate();
     const todayMonth = today.getMonth();
     const todayYear = today.getFullYear();
-    
-    // Add empty cells
     for (let i = 0; i < firstDay; i++) {
         const emptyCell = document.createElement('div');
         emptyCell.classList.add('day-cell', 'empty');
         elements.calendarBody.appendChild(emptyCell);
     }
-    
-    // Add days
     for (let day = 1; day <= daysInMonth; day++) {
         const dayCell = document.createElement('div');
         dayCell.classList.add('day-cell');
-        
         const dateKey = getDateKey(state.currentYear, state.currentMonth, day);
         const dayData = state.tiffinData[dateKey];
-        
-        // Day number
         const dayNumber = document.createElement('span');
         dayNumber.classList.add('day-number');
         dayNumber.textContent = day;
         dayCell.appendChild(dayNumber);
-        
-        // Meal indicators
         const mealIndicators = document.createElement('div');
         mealIndicators.classList.add('meal-indicators');
-        
         if (dayData) {
             dayCell.classList.add('has-data');
-            
-            // Determine status class
             const lunchStatus = dayData.lunch?.status;
             const dinnerStatus = dayData.dinner?.status;
-            
             if (lunchStatus === 'taken' && dinnerStatus === 'taken') {
                 dayCell.classList.add('both-taken');
             } else if (lunchStatus === 'skipped' && dinnerStatus === 'skipped') {
@@ -260,51 +190,34 @@ function renderCalendar() {
             } else if (lunchStatus || dinnerStatus) {
                 dayCell.classList.add('partial');
             }
-            
-            // Add meal dots
             if (lunchStatus) {
                 const lunchDot = document.createElement('span');
                 lunchDot.classList.add('meal-dot', 'lunch', lunchStatus);
                 mealIndicators.appendChild(lunchDot);
             }
-            
             if (dinnerStatus) {
                 const dinnerDot = document.createElement('span');
                 dinnerDot.classList.add('meal-dot', 'dinner', dinnerStatus);
                 mealIndicators.appendChild(dinnerDot);
             }
         }
-        
         dayCell.appendChild(mealIndicators);
-        
-        // Highlight today
         if (day === todayDate && state.currentMonth === todayMonth && state.currentYear === todayYear) {
             dayCell.classList.add('today');
         }
-        
-        // Click event
         dayCell.addEventListener('click', () => openDayModal(day));
-        
         elements.calendarBody.appendChild(dayCell);
     }
-    
     updateSummary();
 }
 
-// ==================== 
-// Summary Update
-// ==================== 
-
 function updateSummary() {
     const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
-    
     let lunchTaken = 0, lunchSkipped = 0;
     let dinnerTaken = 0, dinnerSkipped = 0;
-    
     for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = getDateKey(state.currentYear, state.currentMonth, day);
         const dayData = state.tiffinData[dateKey];
-        
         if (dayData) {
             if (dayData.lunch?.status === 'taken') lunchTaken++;
             if (dayData.lunch?.status === 'skipped') lunchSkipped++;
@@ -312,40 +225,33 @@ function updateSummary() {
             if (dayData.dinner?.status === 'skipped') dinnerSkipped++;
         }
     }
-    
-    // Update counts
     elements.lunchTaken.textContent = lunchTaken;
     elements.lunchSkipped.textContent = lunchSkipped;
     elements.dinnerTaken.textContent = dinnerTaken;
     elements.dinnerSkipped.textContent = dinnerSkipped;
-    
-    // Update progress bars
     const lunchTotal = lunchTaken + lunchSkipped;
     const dinnerTotal = dinnerTaken + dinnerSkipped;
-    
-    elements.lunchProgress.style.width = lunchTotal > 0 
-        ? `${(lunchTaken / lunchTotal) * 100}%` 
+    elements.lunchProgress.style.width = lunchTotal > 0
+        ? `${(lunchTaken / lunchTotal) * 100}%`
         : '0%';
-    elements.dinnerProgress.style.width = dinnerTotal > 0 
-        ? `${(dinnerTaken / dinnerTotal) * 100}%` 
+    elements.dinnerProgress.style.width = dinnerTotal > 0
+        ? `${(dinnerTaken / dinnerTotal) * 100}%`
         : '0%';
 }
 
 function updateTodayStatus() {
     const todayKey = getTodayKey();
     const todayData = state.tiffinData[todayKey];
-    
     if (todayData) {
-        elements.lunchTodayStatus.textContent = todayData.lunch?.status === 'taken' 
-            ? '✅ Taken' 
-            : todayData.lunch?.status === 'skipped' 
-                ? '❌ Skipped' 
+        elements.lunchTodayStatus.textContent = todayData.lunch?.status === 'taken'
+            ? '✅ Taken'
+            : todayData.lunch?.status === 'skipped'
+                ? '❌ Skipped'
                 : '-';
-        
-        elements.dinnerTodayStatus.textContent = todayData.dinner?.status === 'taken' 
-            ? '✅ Taken' 
-            : todayData.dinner?.status === 'skipped' 
-                ? '❌ Skipped' 
+        elements.dinnerTodayStatus.textContent = todayData.dinner?.status === 'taken'
+            ? '✅ Taken'
+            : todayData.dinner?.status === 'skipped'
+                ? '❌ Skipped'
                 : '-';
     } else {
         elements.lunchTodayStatus.textContent = '-';
@@ -353,35 +259,20 @@ function updateTodayStatus() {
     }
 }
 
-// ==================== 
-// Day Modal
-// ==================== 
-
 function openDayModal(day) {
     state.selectedDate = day;
     const dateKey = getDateKey(state.currentYear, state.currentMonth, day);
     const dayData = state.tiffinData[dateKey];
-    
-    // Update modal title
     elements.modalTitle.textContent = formatDate(day, state.currentMonth, state.currentYear);
-    
-    // Reset all toggle buttons
     document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
-    
-    // Reset reason containers
     elements.lunchReasonContainer.classList.remove('show');
     elements.dinnerReasonContainer.classList.remove('show');
-    
-    // Reset inputs
     elements.lunchReason.value = '';
     elements.dinnerReason.value = '';
     elements.lunchCustomReason.value = '';
     elements.dinnerCustomReason.value = '';
     elements.dayNotes.value = '';
-    
-    // Load existing data
     if (dayData) {
-        // Lunch
         if (dayData.lunch?.status) {
             const lunchBtn = document.querySelector(`.toggle-btn[data-meal="lunch"][data-status="${dayData.lunch.status}"]`);
             if (lunchBtn) {
@@ -393,8 +284,6 @@ function openDayModal(day) {
             elements.lunchReason.value = dayData.lunch.reason || '';
             elements.lunchCustomReason.value = dayData.lunch.customReason || '';
         }
-        
-        // Dinner
         if (dayData.dinner?.status) {
             const dinnerBtn = document.querySelector(`.toggle-btn[data-meal="dinner"][data-status="${dayData.dinner.status}"]`);
             if (dinnerBtn) {
@@ -406,10 +295,8 @@ function openDayModal(day) {
             elements.dinnerReason.value = dayData.dinner.reason || '';
             elements.dinnerCustomReason.value = dayData.dinner.customReason || '';
         }
-        
         elements.dayNotes.value = dayData.notes || '';
     }
-    
     elements.dayModal.classList.add('active');
 }
 
@@ -420,17 +307,12 @@ function closeDayModal() {
 
 function saveDayData() {
     if (!state.selectedDate) return;
-    
     const dateKey = getDateKey(state.currentYear, state.currentMonth, state.selectedDate);
-    
     const lunchBtn = document.querySelector('.toggle-btn[data-meal="lunch"].active');
     const dinnerBtn = document.querySelector('.toggle-btn[data-meal="dinner"].active');
-    
     const lunchStatus = lunchBtn ? lunchBtn.dataset.status : null;
     const dinnerStatus = dinnerBtn ? dinnerBtn.dataset.status : null;
-    
     if (!lunchStatus && !dinnerStatus && !elements.dayNotes.value.trim()) {
-        // Nothing to save, remove entry if exists
         delete state.tiffinData[dateKey];
     } else {
         state.tiffinData[dateKey] = {
@@ -448,7 +330,6 @@ function saveDayData() {
             updatedAt: new Date().toISOString()
         };
     }
-    
     saveData();
     renderCalendar();
     updateTodayStatus();
@@ -458,10 +339,8 @@ function saveDayData() {
 
 function clearDayData() {
     if (!state.selectedDate) return;
-    
     const dateKey = getDateKey(state.currentYear, state.currentMonth, state.selectedDate);
     delete state.tiffinData[dateKey];
-    
     saveData();
     renderCalendar();
     updateTodayStatus();
@@ -469,21 +348,14 @@ function clearDayData() {
     showToast('Day cleared!');
 }
 
-// ==================== 
-// Report Generation
-// ==================== 
-
 function generateReport() {
     const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
-    
     let lunchTaken = 0, lunchSkipped = 0;
     let dinnerTaken = 0, dinnerSkipped = 0;
     let skippedDays = [];
-    
     for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = getDateKey(state.currentYear, state.currentMonth, day);
         const dayData = state.tiffinData[dateKey];
-        
         if (dayData) {
             if (dayData.lunch?.status === 'taken') lunchTaken++;
             if (dayData.lunch?.status === 'skipped') {
@@ -505,17 +377,14 @@ function generateReport() {
             }
         }
     }
-    
-    // Calculate costs
-    const lunchCost = lunchTaken * state.settings.lunchPrice;
-    const dinnerCost = dinnerTaken * state.settings.dinnerPrice;
-    const totalCost = lunchCost + dinnerCost;
-    const savedAmount = (lunchSkipped * state.settings.lunchPrice) + (dinnerSkipped * state.settings.dinnerPrice);
-    
+    const monthlyAmount = state.settings.monthlyAmount;
+    const lunchDeduction = lunchSkipped * state.settings.lunchPrice;
+    const dinnerDeduction = dinnerSkipped * state.settings.dinnerPrice;
+    const totalDeduction = lunchDeduction + dinnerDeduction;
+    const payableAmount = Math.max(0, monthlyAmount - totalDeduction);
     let html = `
         <div class="report-section">
             <h4><i class="fas fa-calendar"></i> ${monthNames[state.currentMonth]} ${state.currentYear}</h4>
-            
             <div class="report-stats">
                 <div class="report-stat">
                     <div class="value">${lunchTaken + dinnerTaken}</div>
@@ -527,7 +396,6 @@ function generateReport() {
                 </div>
             </div>
         </div>
-        
         <div class="report-section">
             <h4><i class="fas fa-sun"></i> Lunch Summary</h4>
             <div class="report-stats">
@@ -541,7 +409,6 @@ function generateReport() {
                 </div>
             </div>
         </div>
-        
         <div class="report-section">
             <h4><i class="fas fa-moon"></i> Dinner Summary</h4>
             <div class="report-stats">
@@ -555,32 +422,34 @@ function generateReport() {
                 </div>
             </div>
         </div>
-        
         <div class="report-section">
             <h4><i class="fas fa-rupee-sign"></i> Cost Summary</h4>
             <div class="report-stats">
                 <div class="report-stat">
-                    <div class="value">₹${lunchCost}</div>
-                    <div class="label">Lunch Cost</div>
+                    <div class="value">₹${monthlyAmount}</div>
+                    <div class="label">Monthly Amount</div>
                 </div>
                 <div class="report-stat">
-                    <div class="value">₹${dinnerCost}</div>
-                    <div class="label">Dinner Cost</div>
+                    <div class="value" style="color: var(--skipped-color);">₹${totalDeduction}</div>
+                    <div class="label">Skipped Deduction</div>
                 </div>
             </div>
-            
-            <div class="cost-summary" style="margin-top: 15px;">
-                <div class="amount">₹${totalCost}</div>
-                <div class="label">Total Amount to Pay</div>
+            <div class="report-stats">
+                <div class="report-stat">
+                    <div class="value">₹${lunchDeduction}</div>
+                    <div class="label">Lunch Deduction</div>
+                </div>
+                <div class="report-stat">
+                    <div class="value">₹${dinnerDeduction}</div>
+                    <div class="label">Dinner Deduction</div>
+                </div>
             </div>
-            
-            <div class="cost-summary" style="margin-top: 10px; background: linear-gradient(135deg, var(--taken-color), #34d399);">
-                <div class="amount">₹${savedAmount}</div>
-                <div class="label">Amount Saved</div>
+            <div class="cost-summary" style="margin-top: 15px;">
+                <div class="amount">₹${payableAmount}</div>
+                <div class="label">Total Amount to Pay</div>
             </div>
         </div>
     `;
-    
     if (skippedDays.length > 0) {
         html += `
             <div class="report-section">
@@ -588,7 +457,7 @@ function generateReport() {
                 <ul class="report-list">
                     ${skippedDays.map(item => `
                         <li>
-                            <strong>${item.day} ${monthNames[state.currentMonth]}</strong> - 
+                            <strong>${item.day} ${monthNames[state.currentMonth]}</strong> -
                             ${item.meal}: ${item.reason}
                         </li>
                     `).join('')}
@@ -596,7 +465,6 @@ function generateReport() {
             </div>
         `;
     }
-    
     elements.reportContent.innerHTML = html;
     elements.reportModal.classList.add('active');
 }
@@ -606,16 +474,12 @@ function closeReportModal() {
 }
 
 function downloadReport() {
-    // Create a simple text report
     const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
-    
     let lunchTaken = 0, lunchSkipped = 0;
     let dinnerTaken = 0, dinnerSkipped = 0;
-    
     for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = getDateKey(state.currentYear, state.currentMonth, day);
         const dayData = state.tiffinData[dateKey];
-        
         if (dayData) {
             if (dayData.lunch?.status === 'taken') lunchTaken++;
             if (dayData.lunch?.status === 'skipped') lunchSkipped++;
@@ -623,44 +487,40 @@ function downloadReport() {
             if (dayData.dinner?.status === 'skipped') dinnerSkipped++;
         }
     }
-    
-    const lunchCost = lunchTaken * state.settings.lunchPrice;
-    const dinnerCost = dinnerTaken * state.settings.dinnerPrice;
-    const totalCost = lunchCost + dinnerCost;
-    
+    const monthlyAmount = state.settings.monthlyAmount;
+    const lunchDeduction = lunchSkipped * state.settings.lunchPrice;
+    const dinnerDeduction = dinnerSkipped * state.settings.dinnerPrice;
+    const totalDeduction = lunchDeduction + dinnerDeduction;
+    const payableAmount = Math.max(0, monthlyAmount - totalDeduction);
     const report = `
 ========================================
 TIFFIN TRACKER - MONTHLY REPORT
 ========================================
-
 Month: ${monthNames[state.currentMonth]} ${state.currentYear}
-
 ----------------------------------------
 LUNCH SUMMARY
 ----------------------------------------
 Taken: ${lunchTaken} days
 Skipped: ${lunchSkipped} days
-Cost: ₹${lunchCost}
-
+Deduction: ₹${lunchDeduction}
 ----------------------------------------
 DINNER SUMMARY
 ----------------------------------------
 Taken: ${dinnerTaken} days
 Skipped: ${dinnerSkipped} days
-Cost: ₹${dinnerCost}
-
+Deduction: ₹${dinnerDeduction}
 ----------------------------------------
 TOTAL
 ----------------------------------------
 Total Meals Taken: ${lunchTaken + dinnerTaken}
 Total Meals Skipped: ${lunchSkipped + dinnerSkipped}
-Total Amount: ₹${totalCost}
-
+Monthly Amount: ₹${monthlyAmount}
+Skipped Deduction: ₹${totalDeduction}
+Amount to Pay: ₹${payableAmount}
 ========================================
 Generated on: ${new Date().toLocaleString()}
 ========================================
     `;
-    
     const blob = new Blob([report], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -668,13 +528,8 @@ Generated on: ${new Date().toLocaleString()}
     a.download = `tiffin-report-${monthNames[state.currentMonth]}-${state.currentYear}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    
     showToast('Report downloaded!');
 }
-
-// ==================== 
-// Settings
-// ==================== 
 
 function openSettingsModal() {
     elements.settingsModal.classList.add('active');
@@ -685,16 +540,14 @@ function closeSettingsModal() {
 }
 
 function saveSettingsData() {
+    state.settings.monthlyAmount = parseInt(elements.monthlyAmount.value) || 0;
     state.settings.lunchPrice = parseInt(elements.lunchPrice.value) || 0;
     state.settings.dinnerPrice = parseInt(elements.dinnerPrice.value) || 0;
     state.settings.autoMark = elements.autoMark.checked;
     state.settings.reminder = elements.reminder.checked;
-    
     saveSettings();
     closeSettingsModal();
     showToast('Settings saved!');
-    
-    // Auto-mark if enabled
     if (state.settings.autoMark) {
         autoMarkToday();
         renderCalendar();
@@ -713,19 +566,11 @@ function clearAllData() {
     }
 }
 
-// ==================== 
-// Theme Toggle
-// ==================== 
-
 function toggleTheme() {
     state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
     saveSettings();
     applySettings();
 }
-
-// ==================== 
-// Export / Import
-// ==================== 
 
 function exportData() {
     const exportObj = {
@@ -733,16 +578,13 @@ function exportData() {
         settings: state.settings,
         exportedAt: new Date().toISOString()
     };
-    
     const dataStr = JSON.stringify(exportObj, null, 2);
     const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    
     const a = document.createElement('a');
     a.href = url;
     a.download = `tiffin-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
-    
     URL.revokeObjectURL(url);
     showToast('Data exported!');
 }
@@ -750,23 +592,19 @@ function exportData() {
 function importData(event) {
     const file = event.target.files[0];
     if (!file) return;
-    
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
             const importedObj = JSON.parse(e.target.result);
-            
             if (importedObj.data) {
                 state.tiffinData = { ...state.tiffinData, ...importedObj.data };
                 saveData();
             }
-            
             if (importedObj.settings) {
                 state.settings = { ...state.settings, ...importedObj.settings };
                 saveSettings();
                 applySettings();
             }
-            
             renderCalendar();
             updateTodayStatus();
             showToast('Data imported successfully!');
@@ -776,14 +614,8 @@ function importData(event) {
         }
     };
     reader.readAsText(file);
-    
-    // Reset input
     event.target.value = '';
 }
-
-// ==================== 
-// Month Navigation
-// ==================== 
 
 function goToPrevMonth() {
     state.currentMonth--;
@@ -810,45 +642,27 @@ function goToToday() {
     renderCalendar();
 }
 
-// ==================== 
-// Event Listeners
-// ==================== 
-
 function setupEventListeners() {
-    // Month Navigation
     elements.prevMonth.addEventListener('click', goToPrevMonth);
     elements.nextMonth.addEventListener('click', goToNextMonth);
     elements.goToday.addEventListener('click', goToToday);
-    
-    // Day Modal
     elements.closeModal.addEventListener('click', closeDayModal);
     elements.saveDay.addEventListener('click', saveDayData);
     elements.clearDay.addEventListener('click', clearDayData);
-    
-    // Close modal on overlay click
     elements.dayModal.addEventListener('click', (e) => {
         if (e.target === elements.dayModal) closeDayModal();
     });
-    
-    // Toggle buttons
     document.querySelectorAll('.toggle-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const meal = btn.dataset.meal;
             const status = btn.dataset.status;
-            
-            // Remove active from siblings
             document.querySelectorAll(`.toggle-btn[data-meal="${meal}"]`).forEach(b => {
                 b.classList.remove('active');
             });
-            
-            // Add active to clicked
             btn.classList.add('active');
-            
-            // Show/hide reason container
-            const reasonContainer = meal === 'lunch' 
-                ? elements.lunchReasonContainer 
+            const reasonContainer = meal === 'lunch'
+                ? elements.lunchReasonContainer
                 : elements.dinnerReasonContainer;
-            
             if (status === 'skipped') {
                 reasonContainer.classList.add('show');
             } else {
@@ -856,35 +670,23 @@ function setupEventListeners() {
             }
         });
     });
-    
-    // Report Modal
     elements.reportBtn.addEventListener('click', generateReport);
     elements.closeReport.addEventListener('click', closeReportModal);
     elements.downloadReport.addEventListener('click', downloadReport);
-    
     elements.reportModal.addEventListener('click', (e) => {
         if (e.target === elements.reportModal) closeReportModal();
     });
-    
-    // Settings Modal
     elements.settingsBtn.addEventListener('click', openSettingsModal);
     elements.closeSettings.addEventListener('click', closeSettingsModal);
     elements.saveSettings.addEventListener('click', saveSettingsData);
     elements.clearAllData.addEventListener('click', clearAllData);
-    
     elements.settingsModal.addEventListener('click', (e) => {
         if (e.target === elements.settingsModal) closeSettingsModal();
     });
-    
-    // Theme Toggle
     elements.themeToggle.addEventListener('click', toggleTheme);
-    
-    // Export / Import
     elements.exportBtn.addEventListener('click', exportData);
     elements.importBtn.addEventListener('click', () => elements.importInput.click());
     elements.importInput.addEventListener('change', importData);
-    
-    // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeDayModal();
@@ -892,14 +694,8 @@ function setupEventListeners() {
             closeSettingsModal();
         }
     });
-    
-    // Check for date change every minute
     setInterval(checkDateChange, 60000);
 }
-
-// ==================== 
-// Initialize App
-// ==================== 
 
 function init() {
     loadData();
@@ -907,12 +703,8 @@ function init() {
     renderCalendar();
     updateTodayStatus();
     setupEventListeners();
-    
-    // Store last checked day
     state.lastCheckedDay = new Date().getDate();
-    
     console.log('🍱 Tiffin Tracker Pro initialized!');
 }
 
-// Start the app
 document.addEventListener('DOMContentLoaded', init);
